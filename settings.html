@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Settings - Pengaturan aplikasi Modul App">
+    <title>Settings — Modul App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+                    colors: {
+                        blush: {
+                            50: '#fef5f7', 100: '#fdeaef', 200: '#fbd5df',
+                            300: '#f9b0c4', 400: '#f484a1', 500: '#eb5c82', 600: '#d93a63',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .main-bg {
+            background: linear-gradient(135deg, #fef5f7 0%, #fdeaef 30%, #f5e6ff 60%, #fef5f7 100%);
+            background-size: 300% 300%;
+            animation: softGradient 12s ease infinite;
+        }
+        @keyframes softGradient {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.2; pointer-events: none; z-index: 0; }
+        .glass { background: rgba(255,255,255,0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.7); }
+        .btn-press:active { transform: scale(0.97); }
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+        .animate-fade-in-up { animation: fadeInUp .45s ease both; }
+        .toast { position:fixed; bottom:2rem; right:2rem; z-index:200; padding:0.75rem 1.5rem; border-radius:1rem; color:#fff; font-size:.875rem; font-weight:500; box-shadow: 0 8px 30px -8px rgba(0,0,0,.18); transform:translateY(100px); opacity:0; transition: transform .4s cubic-bezier(.4,0,.2,1), opacity .4s ease; }
+        .toast.show { transform:translateY(0); opacity:1; }
+    </style>
+</head>
+
+<body class="font-poppins text-gray-700 min-h-screen flex">
+
+    <!-- HAMBURGER -->
+    <button id="btn-hamburger" type="button" class="lg:hidden fixed top-4 left-4 z-[60] w-11 h-11 rounded-2xl bg-white/80 backdrop-blur-xl border border-blush-100 shadow-lg shadow-pink-100/30 flex items-center justify-center text-blush-500 hover:bg-blush-50 transition-all duration-300 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+    </button>
+
+    <!-- SIDEBAR OVERLAY -->
+    <div id="sidebar-overlay" class="lg:hidden fixed inset-0 bg-black/30 backdrop-blur-sm z-[69] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-screen w-[260px] bg-white/80 backdrop-blur-xl border-r border-blush-100 rounded-r-3xl shadow-xl shadow-pink-100/30 z-[70] flex flex-col py-8 px-5 transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0">
+        <button id="btn-sidebar-close" type="button" class="lg:hidden absolute top-4 right-4 w-8 h-8 rounded-full bg-blush-50 text-blush-400 hover:bg-blush-100 flex items-center justify-center transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+        <div class="flex items-center gap-3 px-2 mb-10">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blush-400 to-blush-500 flex items-center justify-center shadow-md shadow-blush-300/40"><span class="text-white text-lg">📚</span></div>
+            <span class="text-lg font-bold text-gray-800 tracking-tight">Modul App</span>
+        </div>
+        <nav class="flex flex-col gap-1.5 flex-1">
+            <a href="index.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-gray-400 hover:bg-blush-50 hover:text-blush-500 font-medium text-sm transition-all duration-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25a2.25 2.25 0 0 1-2.25-2.25v-2.25Z"/></svg>
+                Dashboard
+            </a>
+            <a href="modul.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-gray-400 hover:bg-blush-50 hover:text-blush-500 font-medium text-sm transition-all duration-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+                Modul
+            </a>
+            <a href="materi.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-gray-400 hover:bg-blush-50 hover:text-blush-500 font-medium text-sm transition-all duration-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
+                Materi
+            </a>
+            <div class="h-px bg-blush-100 my-4 mx-2"></div>
+            <!-- Settings (Active) -->
+            <a href="settings.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-blush-100 to-blush-50 text-blush-600 font-semibold text-sm shadow-sm shadow-blush-100/40 transition-all duration-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                Settings
+            </a>
+        </nav>
+        <div class="flex items-center gap-3 px-3 py-3 mt-4 rounded-2xl bg-blush-50/60 border border-blush-100">
+            <div id="profile-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-blush-300 to-blush-500 flex items-center justify-center text-white text-xs font-bold shadow-sm">A</div>
+            <div class="overflow-hidden">
+                <p id="profile-sidebar-name" class="text-sm font-semibold text-gray-700 truncate">Gokil</p>
+                <p id="profile-sidebar-email" class="text-[11px] text-gray-400 truncate">admin@modul.app</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-bg flex-1 ml-0 lg:ml-[260px] min-h-screen relative overflow-x-hidden transition-[margin] duration-300">
+        <div class="orb w-[400px] h-[400px] bg-pink-300 -top-32 -right-32" style="position:absolute;"></div>
+        <div class="orb w-[300px] h-[300px] bg-purple-200 bottom-0 -left-20" style="position:absolute;"></div>
+
+        <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+
+            <!-- Header -->
+            <header class="mb-10 pt-14 lg:pt-0">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 tracking-tight">Settings</h1>
+                <p class="text-gray-400 text-sm font-light mt-1">Pengaturan profil dan manajemen data aplikasi.</p>
+            </header>
+
+            <!-- 1. Profile -->
+            <section class="glass rounded-2xl p-6 sm:p-8 shadow-md shadow-pink-50 mb-6 animate-fade-in-up">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blush-300 to-blush-500 flex items-center justify-center">
+                        <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg>
+                    </div>
+                    <h2 class="text-base font-semibold text-gray-800">Profile</h2>
+                </div>
+                <form id="profile-form" class="flex flex-col gap-4">
+                    <div>
+                        <label for="input-name" class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Name</label>
+                        <input id="input-name" type="text" placeholder="Your name" class="w-full px-4 py-3 rounded-2xl border border-blush-100 bg-white/70 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label for="input-email" class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Email</label>
+                        <input id="input-email" type="email" placeholder="your@email.com" class="w-full px-4 py-3 rounded-2xl border border-blush-100 bg-white/70 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-transparent transition">
+                    </div>
+                    <button type="submit" class="btn-press self-start inline-flex items-center gap-2 bg-gradient-to-r from-blush-400 to-blush-500 hover:from-blush-500 hover:to-blush-600 text-white text-sm font-medium px-6 py-3 rounded-2xl shadow-lg shadow-blush-300/40 transition-all duration-300 cursor-pointer mt-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                        Save Profile
+                    </button>
+                </form>
+            </section>
+
+            <!-- 2. Data Management -->
+            <section class="glass rounded-2xl p-6 sm:p-8 shadow-md shadow-pink-50 mb-6 animate-fade-in-up" style="animation-delay:.1s">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-300 to-purple-500 flex items-center justify-center">
+                        <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+                    </div>
+                    <h2 class="text-base font-semibold text-gray-800">Data Management</h2>
+                </div>
+                <p class="text-sm text-gray-400 mb-5">Export, import, atau reset semua data aplikasi.</p>
+                <div class="flex flex-wrap gap-3">
+                    <button id="btn-export" type="button" class="btn-press inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 text-xs font-semibold hover:bg-emerald-100 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                        Export Data
+                    </button>
+                    <label class="btn-press inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 text-xs font-semibold hover:bg-blue-100 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
+                        Import Data
+                        <input id="btn-import" type="file" accept=".json" class="hidden">
+                    </label>
+                    <button id="btn-reset" type="button" class="btn-press inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-50 text-red-500 border border-red-100 text-xs font-semibold hover:bg-red-100 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>
+                        Reset All Data
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. About (Editable) -->
+            <section class="glass rounded-2xl p-6 sm:p-8 shadow-md shadow-pink-50 mb-6 animate-fade-in-up" style="animation-delay:.2s">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center">
+                            <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/></svg>
+                        </div>
+                        <h2 class="text-base font-semibold text-gray-800">About</h2>
+                    </div>
+                    <button id="btn-about-edit" type="button" class="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 text-xs font-semibold hover:bg-amber-100 transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"/></svg>
+                        Edit
+                    </button>
+                </div>
+
+                <!-- View Mode -->
+                <div id="about-view" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-[10px] text-gray-400 uppercase tracking-widest font-medium">App Name</span>
+                        <span id="about-appname-display" class="text-gray-700 font-semibold">Modul App</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-[10px] text-gray-400 uppercase tracking-widest font-medium">Version</span>
+                        <span id="about-version-display" class="text-gray-700 font-semibold">1.0.0</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-[10px] text-gray-400 uppercase tracking-widest font-medium">Developer</span>
+                        <span id="about-developer-display" class="text-gray-700 font-semibold">Gokil</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-[10px] text-gray-400 uppercase tracking-widest font-medium">GitHub</span>
+                        <a id="about-github-display" href="https://github.com" target="_blank" rel="noopener noreferrer" class="text-blush-500 font-semibold hover:underline">github.com/gokil</a>
+                    </div>
+                </div>
+
+                <!-- Edit Mode (hidden by default) -->
+                <div id="about-edit" class="hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                        <div>
+                            <label for="about-appname" class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">App Name</label>
+                            <input id="about-appname" type="text" placeholder="App name" class="w-full px-4 py-3 rounded-2xl border border-blush-100 bg-white/70 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-transparent transition">
+                        </div>
+                        <div>
+                            <label for="about-version" class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Version</label>
+                            <input id="about-version" type="text" placeholder="1.0.0" class="w-full px-4 py-3 rounded-2xl border border-blush-100 bg-white/70 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-transparent transition">
+                        </div>
+                        <div>
+                            <label for="about-developer" class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Developer</label>
+                            <input id="about-developer" type="text" placeholder="Your name" class="w-full px-4 py-3 rounded-2xl border border-blush-100 bg-white/70 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-transparent transition">
+                        </div>
+                        <div>
+                            <label for="about-github" class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">GitHub URL</label>
+                            <input id="about-github" type="url" placeholder="https://github.com/username" class="w-full px-4 py-3 rounded-2xl border border-blush-100 bg-white/70 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blush-300 focus:border-transparent transition">
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button id="btn-about-save" type="button" class="btn-press inline-flex items-center gap-2 bg-gradient-to-r from-blush-400 to-blush-500 hover:from-blush-500 hover:to-blush-600 text-white text-sm font-medium px-6 py-2.5 rounded-xl shadow-lg shadow-blush-300/40 transition-all duration-300 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                            Save
+                        </button>
+                        <button id="btn-about-cancel" type="button" class="btn-press inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-50 text-gray-500 border border-gray-200 text-sm font-medium hover:bg-gray-100 transition-colors cursor-pointer">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="text-center mt-16 mb-6">
+                <div class="h-px bg-gradient-to-r from-transparent via-blush-200 to-transparent mb-6"></div>
+                <p class="text-xs text-gray-300 tracking-wide">&copy; 2026 Modul App &middot; Made with 💕</p>
+            </footer>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast bg-blush-500"></div>
+
+    <script src="settings-script.js"></script>
+</body>
+</html>
